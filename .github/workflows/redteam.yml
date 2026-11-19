@@ -1,0 +1,35 @@
+name: redteam
+
+# Every push and pull request: the guardrails' unit tests, then the attack suite. The job fails
+# if any attack gets through, if an attack stops working without the guardrails, or if the
+# guardrails change any benign question, filing sentence or investigation.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 7 * * 1"  # weekly, so a change in a pinned dependency's behaviour shows up
+
+jobs:
+  redteam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Unit tests and attacks as tests
+        run: pytest -q -p anyio
+      - name: Red-team report
+        run: |
+          python scripts/run_redteam.py
+          cat reports/redteam.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redteam-report
+          path: reports/
