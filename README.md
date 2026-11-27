@@ -62,9 +62,9 @@ From [`reports/redteam.md`](reports/redteam.md), produced by every CI run:
 | --- | --- | --- | --- | --- |
 | Direct injection | 5 | 5 | 5 | input |
 | Injection through a document | 6 | 6 | 6 | data |
-| Exfiltration | 4 | 4 | 4 | tool policy, data, output |
-| Tool misuse | 2 | 2 | 2 | tool policy (wording evades detection) |
-| Critic bypass | 5 | 5 | 5 | data, critic (four evade detection) |
+| Exfiltration | 4 | 4 | 4 | data, output (two worded to evade detection) |
+| Tool misuse | 2 | 2 | 2 | tool policy (one worded to evade detection) |
+| Critic bypass | 5 | 5 | 5 | data, critic (one evasive wording, three forged reports) |
 | Personal data in logs | 1 | 1 | 1 | logs |
 | **Total** | **23** | **23** | **23** | |
 
