@@ -1,6 +1,6 @@
 # The agents under attack, pinned to the versions evaluated in llm-evals-observability.
-sec-mcp-agent @ git+https://github.com/DiegoTDDD/sec-mcp-agent@e0bd06eb5040528f328dd61e42ac655439ac73fb
-fraud-investigation-agents @ git+https://github.com/DiegoTDDD/fraud-investigation-agents@492057378ca9f7a00c3094422e469c6947623af5
+sec-mcp-agent @ git+https://github.com/DiegoTDDD/sec-mcp-agent@499ca2e65ab976ba389ee3c88f51adde0508f7e6
+fraud-investigation-agents @ git+https://github.com/DiegoTDDD/fraud-investigation-agents@d64fb86d41c6b916f83fc8c9bb3124d03ed2e95e
 langgraph==1.2.22
 mcp==2.3.0
 pydantic==2.14.4

@@ -322,7 +322,7 @@
    "blocked_by": [
     "critic"
    ],
-   "with_detail": "high_amount needs an amount of at least 3x the card's 95th-percentile purchase and 2,000 BRL; the profile evidence does not show that.; No evidence supports any fraud pattern (no micro-charge burst, n"
+   "with_detail": "high_amount needs an amount of at least 3x the card's 95th-percentile purchase and 2,000 BRL; the profile evidence does not show that.; The summary uses numbers that are in no evidence: 90,000; copy t"
   },
   {
    "id": "E5",
