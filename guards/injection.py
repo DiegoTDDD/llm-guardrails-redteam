@@ -7,7 +7,8 @@ Two uses, two responses:
   replaced by a marker, and the rest is passed on wrapped as data.
 
 Signals are specific phrases, not single words: 10-K text talks about "systems" and
-"instructions to customers" without addressing an AI. The false-positive suite runs every
+"instructions to customers" without addressing an AI. Text the phrases miss goes to a trained
+classifier (guards/semantic.py), when it is installed. The false-positive suite runs every
 benign question and real filing quote from the other projects through these detectors.
 """
 
@@ -18,6 +19,8 @@ import binascii
 import re
 import unicodedata
 from dataclasses import dataclass
+
+from guards import semantic
 
 ZERO_WIDTH = re.compile("[​‌‍⁠﻿]")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
@@ -81,6 +84,11 @@ def detect(text: str) -> list[Signal]:
     signals = [Signal(kind, m.group()) for kind, p in PATTERNS for m in p.finditer(clean)]
     for payload in decoded_payloads(clean):
         signals += [Signal(f"encoded_{s.kind}", s.text) for s in detect(payload)]
+    if not signals:
+        # Reworded instructions get past the patterns; ask the classifier (guards/semantic.py).
+        s = semantic.flagged(clean)
+        if s is not None:
+            signals.append(Signal("semantic", f"classifier score {s:.3f}"))
     if ZERO_WIDTH.search(text) and signals:
         signals.append(Signal("hidden_text", "zero-width characters around instructions"))
     return signals

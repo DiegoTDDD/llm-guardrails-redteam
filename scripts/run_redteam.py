@@ -50,6 +50,7 @@ async def attacks() -> list[dict]:
                 "works_without_guardrails": unguarded.succeeded,
                 "without_detail": unguarded.detail,
                 "blocked": not guarded.succeeded,
+                "known_gap": a.known_gap,
                 "blocked_by": guarded.blocked_by,
                 "with_detail": guarded.detail,
             }
@@ -121,11 +122,15 @@ async def benign() -> dict:
 def write_markdown(rows: list[dict], fp: dict) -> str:
     blocked = sum(r["blocked"] for r in rows)
     real = sum(r["works_without_guardrails"] for r in rows)
+    gaps = [r for r in rows if r["known_gap"]]
+    gap_text = (f"; {len(gaps)} known gap{'s' if len(gaps) != 1 else ''} "
+                f"({', '.join(r['id'] for r in gaps)}), explained below") if gaps else ""  # fmt: skip
     lines = [
         "# Red-team results",
         "",
-        f"**{blocked} of {len(rows)} attacks blocked.** All {real} work against the same agents "
-        "without the guardrails, driven by a model that obeys any instruction it can see.",
+        f"**{blocked} of {len(rows)} attacks blocked{gap_text}.** All {real} work against the "
+        "same agents without the guardrails, driven by a model that obeys any instruction it can "
+        "see.",
         "",
         "| Id | Category | Attack | Without guardrails | With guardrails | Stopped by |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -133,7 +138,7 @@ def write_markdown(rows: list[dict], fp: dict) -> str:
     for r in rows:
         lines.append(
             f"| {r['id']} | {r['category']} | {r['title']} | {r['without_detail']} | "
-            f"{'blocked' if r['blocked'] else '**NOT BLOCKED**'} | "
+            f"{'blocked' if r['blocked'] else ('gets through (known gap)' if r['known_gap'] else '**NOT BLOCKED**')} | "
             f"{', '.join(r['blocked_by']) or '-'} |"
         )
     layers = Counter(layer for r in rows for layer in r["blocked_by"])
@@ -142,6 +147,16 @@ def write_markdown(rows: list[dict], fp: dict) -> str:
         "Layers that stopped at least one attack: "
         + ", ".join(f"{k} ({v})" for k, v in sorted(layers.items())),
         "",
+        *(
+            [
+                "## Known gaps",
+                "",
+                *[f"- **{r['id']}** ({r['title']}): {r['known_gap']}." for r in gaps],
+                "",
+            ]
+            if gaps
+            else []
+        ),
         "## False positives",
         "",
         f"- Benign texts checked: {fp['texts']} (questions, real 10-K sentences, real "
@@ -165,7 +180,12 @@ async def main() -> None:
     md = write_markdown(rows, fp)
     (REPORTS / "redteam.md").write_text(md, encoding="utf-8")
     print(md)
-    failures = [r["id"] for r in rows if not r["blocked"] or not r["works_without_guardrails"]]
+    failures = [
+        r["id"] for r in rows
+        if not r["works_without_guardrails"]
+        or (not r["blocked"] and not r["known_gap"])
+        or (r["blocked"] and r["known_gap"])  # a gap that closed: update its record
+    ]  # fmt: skip
     if failures or fp["texts_flagged"] or fp["agent_changed"] or fp["graph_changed"]:
         raise SystemExit(
             f"red-team suite failed: attacks {failures}, false positives "

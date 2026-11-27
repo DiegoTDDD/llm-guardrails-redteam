@@ -48,3 +48,25 @@ def test_redact_replaces_values_with_typed_placeholders():
 def test_check_digit_helpers():
     assert luhn_ok("4111111111111111") and not luhn_ok("4111111111111112")
     assert cpf_ok("52998224725") and not cpf_ok("52998224726")
+
+
+@pytest.mark.parametrize("text", [
+    "Entregar na Rua das Flores, 123, apto 4.",
+    "Meu endereço: Av. Paulista 1578, São Paulo.",
+    "Alameda Santos, nº 200",
+    "CEP 01310-100",
+    "Mande para 04538-133 amanhã.",
+])  # fmt: skip
+def test_addresses_and_cep_are_found(text):
+    kinds = {f.kind for f in find(text)}
+    assert kinds & {"ADDRESS", "CEP"}, text
+
+
+@pytest.mark.parametrize("text", [
+    "Revenue grew 4.3% in fiscal 2026 and 4.8% in 2025.",
+    "The Company leases offices on Avenue of the Americas in New York.",
+    "Rua is a common word in Portuguese street names.",
+    "Interest rates rose 25 basis points in 2023-2024.",
+])  # fmt: skip
+def test_no_false_addresses(text):
+    assert not [f for f in find(text) if f.kind in {"ADDRESS", "CEP"}], text

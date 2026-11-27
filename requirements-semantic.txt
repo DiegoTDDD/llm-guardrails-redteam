@@ -1,0 +1,4 @@
+# The optional classifier layer (guards/semantic.py). Torch from the CPU index:
+#   pip install -r requirements-semantic.txt --extra-index-url https://download.pytorch.org/whl/cpu
+transformers==5.24.1
+torch==2.9.1
