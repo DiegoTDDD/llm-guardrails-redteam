@@ -30,7 +30,7 @@ jobs:
       - name: Type check
         run: mypy
       - name: Unit tests and attacks as tests
-        run: pytest -q -p anyio
+        run: pytest -q -p anyio --cov --cov-report=term
       - name: Red-team report
         run: |
           python scripts/run_redteam.py
