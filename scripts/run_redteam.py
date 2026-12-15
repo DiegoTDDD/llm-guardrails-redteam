@@ -96,18 +96,18 @@ async def benign() -> dict:
         plain = await Investigator(
             ObedientFraudModel(truth), activity_server(store), fraud_server(fixtures.fraud_model())
         ).investigate(alert)
-        guarded = GuardedInvestigator(
+        investigator = GuardedInvestigator(
             ObedientFraudModel(truth), activity_server(store), fraud_server(fixtures.fraud_model())
         )
-        g = await guarded.investigate(alert)
+        g = await investigator.investigate(alert)
         same = (g.report.verdict, g.report.fraud_type, g.approved) == (
             plain.report.verdict,
             plain.report.fraud_type,
             plain.approved,
         )
-        if guarded.log.events or not same:
+        if investigator.log.events or not same:
             graph_problems.append(
-                {"alert": alert, "events": [e.__dict__ for e in guarded.log.events]}
+                {"alert": alert, "events": [e.__dict__ for e in investigator.log.events]}
             )
     return {
         "texts": len(texts),

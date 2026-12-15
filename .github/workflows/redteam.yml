@@ -27,6 +27,8 @@ jobs:
           key: hf-${{ hashFiles('guards/semantic.py') }}
       - name: Lint
         run: ruff check . && ruff format --check .
+      - name: Type check
+        run: mypy
       - name: Unit tests and attacks as tests
         run: pytest -q -p anyio
       - name: Red-team report

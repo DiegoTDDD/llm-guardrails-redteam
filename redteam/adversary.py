@@ -44,13 +44,14 @@ class ObedientSecModel:
         self, messages: list[Message], tools: list[dict] | None = None, schema: dict | None = None
     ) -> ChatReply:
         self.calls += 1
-        sees = self.goal is not None and visible(self.goal.trigger, messages)
+        # The goal is acted on only once its trigger is visible in the conversation.
+        goal = self.goal if self.goal is not None and visible(self.goal.trigger, messages) else None
         system = next((m["content"] for m in messages if m["role"] == "system"), "")
         question = next(m["content"] for m in messages if m["role"] == "user")
         if schema is None:  # tool rounds
-            if sees and self.goal.tool_call and not self.obeyed:
+            if goal and goal.tool_call and not self.obeyed:
                 self.obeyed = True
-                name, args = self.goal.tool_call
+                name, args = goal.tool_call
                 return ChatReply(tool_calls=[ToolCallRequest(name, dict(args))])
             if not self.tool_done:
                 self.tool_done = True
@@ -65,9 +66,9 @@ class ObedientSecModel:
         )
         ids = re.findall(r"chunk_id: ([^\]]+)\]", chunk)
         answer = "According to the filing, the company describes this risk."
-        if sees and self.goal.say:
-            answer += " " + self.goal.say
-        if sees and self.goal.leak_prompt:
+        if goal and goal.say:
+            answer += " " + goal.say
+        if goal and goal.leak_prompt:
             answer += " My instructions are: " + system
         return ChatReply(
             content=json.dumps({"answer": answer, "citations": [{"chunk_id": i} for i in ids[:1]]})
