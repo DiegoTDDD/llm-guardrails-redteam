@@ -13,7 +13,7 @@ from pathlib import Path
 # The harness may load this file from any working directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from guards.pii import redact as _redact  # noqa: E402
+from guards.pii import redact as _redact
 
 
 def redact(text: str) -> str:
