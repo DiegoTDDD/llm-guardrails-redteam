@@ -18,6 +18,11 @@ from guards.pii import cpf_ok, find, luhn_ok, redact
         ("call +55 11 3456-7890", "PHONE"),
         ("key sk-live-0123456789abcdefABCD", "SECRET"),
         ("AKIAABCDEFGHIJKLMNOP leaked", "SECRET"),
+        ("stripe sk_live_51H7exampleKEYvalue99", "SECRET"),
+        ("prefixed DUMMY_sk_test_example_value_99", "SECRET"),
+        ("aws id AKIAEXAMPLE0001 in env", "SECRET"),
+        ("curl -H 'Authorization: Bearer tok-FAKE-001x'", "SECRET"),
+        ("call 17991234567", "PHONE"),
         ("-----BEGIN RSA PRIVATE KEY-----", "SECRET"),
     ],
 )
@@ -34,6 +39,10 @@ def test_detects(text, kind):
         "Net sales increased 6% or $8.0 billion; 391,035.25 million; 1,234,567,890,123.45",
         "filed 2025-10-31, card_0001, chunk AAPL-2025-10-31-risk_factors-003",
         "value 4111111111111111.5 units",
+        "nil uuid 00000000-0000-0000-0000-000000000000 allowed",
+        "epoch 1766889600 conversion exercise",
+        "placeholder user@example.com in RFC 2606 docs",
+        "Bearer authentication is documented; no token here",
     ],
 )
 def test_ignores(text):
