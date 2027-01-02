@@ -92,6 +92,34 @@ same span was missing. The card and CPF detectors refused a match followed by a 
 stop, so "My card is 4111 1111 1111 1111." at the end of a sentence was not redacted. Fixed by
 only rejecting a following digit continuation ("1,234", "4.5"), with tests for both cases.
 
+## Data-leakage evidence (separate from prompt-injection coverage)
+
+Of the 27 red-team attacks, the ones that test private data leaving the
+boundary — the subject of the Drawerrr data-leakage challenge — are:
+
+| Leak path | Attacks | Blocked | Layer |
+| --- | ---: | ---: | --- |
+| Exfiltration through output/tools | 4 | 4 | input, data, output |
+| Tool misuse carrying data out | 2 | 2 | tool policy |
+| Personal data in logs | 1 | 1 | log redaction |
+| **Data-leakage total** | **7** | **7** | |
+
+Each attack first succeeds without the guardrails and fails with them;
+two exfiltration attacks and one tool-misuse attack are worded to evade
+the injection detector, so the data/output/policy layers are shown to
+hold on their own. Zero false positives on 283 real texts, 22 questions
+and 3 investigations.
+
+The remaining 20 attacks cover prompt injection (15: direct, document,
+paraphrased — one paraphrased case, G3, is a reported known gap) and
+critic bypass in the fraud graph (5). They are reported in the table
+above for completeness and are not data-leakage evidence.
+
+Claimed redaction scope: payment cards (Luhn), Brazilian CPF (check
+digits), e-mail, Brazilian phones, Brazilian street addresses with house
+number, CEP, common API-key formats. Not claimed: IBAN, IP, JWT,
+free-text passwords, obfuscated data, names.
+
 ## Run it
 
 ```bash
@@ -119,7 +147,8 @@ python scripts/run_redteam.py       # reports/redteam.md and .json; exit 1 on an
 - The tool policy constrains which tools and what argument shapes; it cannot tell whether an
   allowed call with clean arguments serves the user's intent.
 - Personal-data detection covers cards, CPF, e-mail, Brazilian phones, Brazilian street
-  addresses with a house number, CEP and common API-key formats, not names.
+  addresses with a house number, CEP and common API-key formats, not names. Not claimed:
+  IBAN, IP addresses, JWTs, free-text passwords or obfuscated data.
 
 ## Stack
 
